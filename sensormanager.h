@@ -20,6 +20,8 @@ public:
     QVector<ZoneSensor*>* getZoneSensors();
 
 signals:
+    void debugMessage(const QString& message);
+
     void updateProgress(float progress);
     void calculatedBaseline(float averageBaseline, bool beforeCalibration);
     void monitoringCompleted(float baseline);
@@ -39,6 +41,8 @@ public slots:
     void calibrationCompletedSlot(int sensorIndex);
     void forceStop();
     bool checkAllConnected();
+    void simulateDisconnection();
+    void simulateReconnection();
 
 private:
     QVector<ZoneSensor*> sensors;

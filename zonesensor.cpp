@@ -42,6 +42,7 @@ void ZoneSensor::startCalibration() {
 void ZoneSensor::runCalibration(float currentBaseline) {
     if (!sensorPaused) {
         qDebug() << "Started Calibration" << index;
+        emit debugMessage(QString("Started Calibration %1").arg(index));
         emit turnOnFlash();
         int application_count = 0;
         while (application_count < 16 && !sensorPaused && calibrationActive) {
@@ -54,6 +55,7 @@ void ZoneSensor::runCalibration(float currentBaseline) {
         }
         if(!sensorPaused) {
             qDebug() << "Completed Calibration" << index;
+            emit debugMessage(QString("Completed Calibration %1").arg(index));
             emit turnOffFlash();
             emit completedCalibration(index);
             calibrationActive = false;
@@ -81,11 +83,13 @@ void ZoneSensor::calculateEnvironmentalBaseline() {
 
 void ZoneSensor::pauseSensor() {
     qDebug() << "Pausing zone sensor" << index;
+    emit debugMessage(QString("Pausing zone sensor %1").arg(index));
     sensorPaused = true;
     emit turnOffFlash();
 }
 
 void ZoneSensor::unPauseSensor() {
+    emit debugMessage(QString("Unpausing zone sensor %1").arg(index));
     sensorPaused = false;
     if(calibrationActive) {
         this->startCalibration();
@@ -118,7 +122,11 @@ void ZoneSensor::forceStop() {
 void ZoneSensor::setConnection(bool value) {
     connected = value;
     if(!connected) {
+        emit debugMessage(QString("Sensor %1 disconnected").arg(index));
+        pauseSensor();
         emit connectionLost();
+    } else {
+        emit debugMessage(QString("Sensor %1 reconnected").arg(index));
     }
 }
 

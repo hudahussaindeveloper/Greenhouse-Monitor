@@ -46,6 +46,8 @@ public slots:
     bool getConnected();
     void setConnection(bool);
 signals:
+    void debugMessage(const QString& message);
+
     void calculatedBaseline(float);
     int completedCalibration(int);
     void turnOnFlash();

@@ -18,7 +18,10 @@
 #include <QLineSeries>
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class MainWindow; }
+namespace Ui
+{
+    class MainWindow;
+}
 QT_END_NAMESPACE
 
 class MainWindow : public QMainWindow
@@ -28,18 +31,20 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-    void connectToController(GreenhouseController*);
-    void connectToSensor(ZoneSensor*);
+    void connectToController(GreenhouseController *);
+    void connectToSensor(ZoneSensor *);
 
 private:
     Ui::MainWindow *ui;
 
-    QStackedWidget* widgets;
+    void setupModernUi();
+    static void repolish(QWidget *w);
+    QStackedWidget *widgets;
 
-    void createMainMenu(GreenhouseController*);
+    void createMainMenu(GreenhouseController *);
     int selectedMainMenuIndex = 0;
-    QWidget* mainMenu;
-    QVBoxLayout* mainMenuLayout;
+    QWidget *mainMenu;
+    QVBoxLayout *mainMenuLayout;
     int menuItemCount;
     void mainMenuMoveUp();
     void mainMenuMoveDown();
@@ -55,10 +60,10 @@ private:
     int selectedSensorWaveFormIndex;
     void incrementDateTime();
     void decrementDateTime();
-
+    void appendDebugOutput(const QString& text);
     QLineSeries *series;
-    QChart* chart;
-    QChartView* chartView;
+    QChart *chart;
+    QChartView *chartView;
     double timePassed;
 
 signals:

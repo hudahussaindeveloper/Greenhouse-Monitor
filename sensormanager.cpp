@@ -35,6 +35,7 @@ SensorManager::SensorManager(QObject *parent)
         connect(this, &SensorManager::forceStopSensor, sensors[i], &ZoneSensor::forceStop);
         connect(sensors[i], &ZoneSensor::connectionLost, this, [this](){emit connectionLost();});
         connect(sensors[i], &ZoneSensor::emitCurrentReading, this, [this, i](int first, int second){emit sensorReading(i, first, second);});
+        connect(sensors[i], &ZoneSensor::debugMessage,this, &SensorManager::debugMessage);
     }
 }
 
@@ -60,6 +61,7 @@ void SensorManager::startMonitoring() {
     timeRemaining = (5*2 + 20*6);
     timeRemainingToString();
     countdownTimer->start();
+    emit debugMessage("Starting monitoring session");
     calculateBaseline();
 }
 
@@ -68,6 +70,7 @@ void SensorManager::pauseMonitoring() {
     countdownTimer->stop();
     emit pauseSensorCalibration();
     qDebug() << "Pausing monitoring - Sensor Manager";
+    emit debugMessage("Pausing monitoring - Sensor Manager");
 }
 
 void SensorManager::unpauseMonitoring() {
@@ -78,6 +81,7 @@ void SensorManager::unpauseMonitoring() {
             calculateBaseline();
         }
         emit unpauseSensorCalibration();
+        emit debugMessage("Resuming monitoring - Sensor Manager");
     }
 }
 
@@ -85,6 +89,7 @@ void SensorManager::calculateBaseline() {
     calculatingBaseline = true;
     sensorTotalBaseline = 0;
     sensorCount = 0;
+    emit debugMessage("Calculating environmental baseline across all sensors");
     if(!monitoringPaused) {
         emit calculateEnvironmentalBaseline();
     }
@@ -106,14 +111,18 @@ void SensorManager::handleCalculatedBaseline(float frequency) {
             calculatingBaseline = false;
             qDebug() << sensorCount;
             qDebug() << "Emitting";
+            emit debugMessage(QString("Baseline calculated: %1 (avg from %2 sensors)")
+                             .arg(averageBaseline).arg(sensorCount));
             emit calculatedBaseline(averageBaseline, beforeCalibration);
             if (beforeCalibration) {
                 beforeCalibration = false;
                 currentSensor = 0;
                 monitoringActive = true;
+                emit debugMessage("Starting calibration cycle");
                 sensors[currentSensor]->startCalibration();
             } else {
                 qDebug() << "Monitoring cycle is now completed";
+                emit debugMessage("Monitoring cycle completed");
             }
         }
     }
@@ -149,6 +158,7 @@ void SensorManager::forceStop() {
     countdownTimer->stop();
     timeRemaining = 0;
     timeRemainingToString();
+    emit debugMessage("Force stopping all sensors");
     emit forceStopSensor();
 }
 
@@ -163,6 +173,21 @@ bool SensorManager::checkAllConnected() {
         return true;
     }
     return false;
+}
+
+void SensorManager::simulateDisconnection() {
+    emit debugMessage("SIMULATION: Disconnecting sensor 10");
+    if(sensors.size() > 10) {
+        sensors[10]->setConnection(false);
+        // The sensor will emit connectionLost which gets forwarded
+    }
+}
+
+void SensorManager::simulateReconnection() {
+    emit debugMessage("SIMULATION: Reconnecting sensor 10");
+    if(sensors.size() > 10) {
+        sensors[10]->setConnection(true);
+    }
 }
 
 QVector<ZoneSensor*>* SensorManager::getZoneSensors() {
